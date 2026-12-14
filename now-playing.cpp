@@ -98,7 +98,7 @@ void update_player(std::wstring process, std::wstring player, HWND window) {
         if (!IsWindowVisible(window)) {
             spdlog::info(L"{} -", player, int(window));
             std::ofstream ofs(player + L".txt", std::ios::binary);
-            auto utf8_title = to_utf8(L"当前未播放歌曲");
+            auto utf8_title = to_utf8(L"当前未播放歌曲 ");
             ofs.write(utf8_title.data(), utf8_title.size());
             std::thread(find_player, process, player).detach();
             return;
@@ -108,20 +108,22 @@ void update_player(std::wstring process, std::wstring player, HWND window) {
             title = new_title;
             spdlog::info(L"{} => {}", player, title);
             std::ofstream ofs(player + L".txt", std::ios::binary);
-            auto utf8_title = to_utf8(title);
+            auto utf8_title = to_utf8(title + L" ");
             ofs.write(utf8_title.data(), utf8_title.size());
         }
     }
 }
 
+
 int main() {
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
     spdlog::info(L"当前歌曲名将会实时写入文本文件，输出的文本文件与本程序位于同一文件夹。");
-    spdlog::info(L"支持网易云音乐和QQ音乐。请保持相应播放器窗口处于打开状态，可最小化。");
+    spdlog::info(L"支持网易云音乐、QQ音乐和Spotify。请保持相应播放器窗口处于打开状态，可最小化。");
     spdlog::info(L"开始！");
     std::thread(find_player, L"cloudmusic.exe", L"网易云").detach();
     std::thread(find_player, L"qqmusic.exe", L"QQ音乐").detach();
+    std::thread(find_player, L"Spotify.exe", L"Spotify").detach();
     while (true) {
         // Loop forever
         std::this_thread::sleep_for(1s);
